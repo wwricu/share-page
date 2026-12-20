@@ -6,6 +6,7 @@ import { encryptedFileSize, encryptFile, encryptText, randomKey } from '@/crypto
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024 * 1024
 const MAX_TEXT_LENGTH = 24000
+const UPLOAD_TIMEOUT = 60 * 60 * 1000
 
 export default function UploadForm() {
   const [error, setError] = useState('')
@@ -27,32 +28,32 @@ export default function UploadForm() {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest()
       xhr.open('PUT', url)
+      xhr.timeout = UPLOAD_TIMEOUT
       xhr.setRequestHeader('Content-Type', 'application/octet-stream')
       xhr.upload.onprogress = (e) => {
         if (e.lengthComputable) setProgress(Math.round((e.loaded / e.total) * 100))
       }
       xhr.onload = () => (xhr.status === 200 ? resolve() : reject(new Error(`Upload failed (${xhr.status})`)))
       xhr.onerror = () => reject(new Error('Network error. Please try again.'))
+      xhr.ontimeout = () => reject(new Error('Upload timed out. Please try again.'))
       xhr.send(body)
     })
   }
 
-  async function postJSON(url: string, body: unknown) {
+  async function postJSON(url: string, body: unknown): Promise<{ key: string, put_url: string | null }> {
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     })
     if (res.status === 401 || res.status === 403) {
-      location.reload()
-      return null
+      throw new Error('Your session expired. Please sign in again.')
     }
     if (!res.ok) {
       const detail = await res.json().then((d) => d.detail, () => null)
       const message = typeof detail === 'string' ? detail : detail?.[0]?.msg
       throw new Error(message ?? `Request failed (${res.status})`)
     }
-    if (res.status === 204) return null
     return res.json()
   }
 
@@ -83,13 +84,11 @@ export default function UploadForm() {
         expire_seconds: expireSeconds,
         password: password || undefined,
       })
-      if (data) {
-        if (data.put_url) {
-          setProgress(0)
-          await putFile(data.put_url, payload!)
-        }
-        location.assign(`/created/${encodeURIComponent(data.key)}${key ? `#${key}` : ''}`)
+      if (data.put_url) {
+        setProgress(0)
+        await putFile(data.put_url, payload!)
       }
+      location.assign(`/created/${encodeURIComponent(data.key)}${key ? `#${key}` : ''}`)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.')
     } finally {

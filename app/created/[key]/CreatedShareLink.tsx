@@ -11,6 +11,7 @@ export default function CreatedShareLink({
   const [shareUrl, setShareUrl] = useState(baseUrl)
   const [ready, setReady] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [error, setError] = useState('')
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
@@ -22,7 +23,13 @@ export default function CreatedShareLink({
   }, [baseUrl])
 
   async function copyUrl() {
-    await navigator.clipboard.writeText(shareUrl)
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+    } catch {
+      setError('Unable to copy. Select the link manually.')
+      return
+    }
+    setError('')
     setCopied(true)
     if (copyTimer.current !== null) clearTimeout(copyTimer.current)
     copyTimer.current = setTimeout(() => setCopied(false), 2000)
@@ -37,6 +44,7 @@ export default function CreatedShareLink({
       <div className="qr" data-ready={ready}>
         <QRCodeSVG value={shareUrl} size={160} />
       </div>
+      {error && <p className="error">{error}</p>}
     </>
   )
 }

@@ -46,11 +46,6 @@ main {
   margin-bottom: 0;
 }
 
-.card h1 {
-  font-size: 20px;
-  margin: 0 0 20px;
-}
-
 .created-card {
   display: flex;
   flex-direction: column;
@@ -190,10 +185,8 @@ label.check input {
   visibility: visible;
 }
 
-input[type='text'],
 input[type='password'],
 input[type='number'],
-select,
 textarea {
   width: 100%;
   padding: 9px 12px;
@@ -222,7 +215,6 @@ textarea {
 }
 
 input:focus,
-select:focus,
 textarea:focus {
   outline: 2px solid var(--accent);
   outline-offset: -1px;

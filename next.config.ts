@@ -1,6 +1,5 @@
 import type { NextConfig } from 'next'
-
-const apiUrl = process.env.API_URL ?? 'http://localhost:8000'
+import { API_URL } from './env'
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -8,7 +7,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/api/share/:path*',
-        destination: `${apiUrl}/share/:path*`,
+        destination: `${API_URL}/share/:path*`,
       },
     ]
   },

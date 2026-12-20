@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   title: 'Share',
 }
 
+const TIME_ZONES = new Set(Intl.supportedValuesOf('timeZone'))
+
 export default async function SharePage({ params }: { params: Promise<{ key: string }> }) {
   const { key } = await params
   const share = await fetchShareRead(key)
@@ -17,7 +19,7 @@ export default async function SharePage({ params }: { params: Promise<{ key: str
     notFound()
   }
   const requested = (await headers()).get('x-vercel-ip-timezone')
-  const timeZone = requested && Intl.supportedValuesOf('timeZone').includes(requested) ? requested : Intl.DateTimeFormat().resolvedOptions().timeZone
+  const timeZone = requested && TIME_ZONES.has(requested) ? requested : Intl.DateTimeFormat().resolvedOptions().timeZone
 
   return (
     <main>

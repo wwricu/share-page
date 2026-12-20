@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { formatSize } from '@/format'
 import { decryptFile, decryptText } from '@/crypto'
-import type { ShareRead } from './share-read'
+import { parseShareRead, type ShareRead } from './share-read'
 
 const MISSING_KEY_ERROR = 'Missing decryption key — copy the full link including #.'
 
@@ -19,7 +19,7 @@ function saveBlob(data: Blob, filename: string | null) {
   anchor.href = href
   anchor.download = filename ?? 'download'
   anchor.click()
-  setTimeout(() => URL.revokeObjectURL(href), 0)
+  setTimeout(() => URL.revokeObjectURL(href), 1000)
 }
 
 export default function ShareAction({
@@ -37,6 +37,7 @@ export default function ShareAction({
   const [error, setError] = useState('')
   const [text, setText] = useState(initialShare && !initialShare.encrypted ? initialShare.text ?? '' : '')
   const [copied, setCopied] = useState(false)
+  const [expired, setExpired] = useState(false)
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   function linkKey(): string {
@@ -70,6 +71,18 @@ export default function ShareAction({
     }
   }, [share])
 
+  useEffect(() => {
+    if (share === null || share.expire_time === null) {
+      setExpired(false)
+      return
+    }
+    const deadline = new Date(`${share.expire_time}Z`).getTime()
+    const check = () => setExpired(deadline <= Date.now())
+    check()
+    const timer = setInterval(check, 60_000)
+    return () => clearInterval(timer)
+  }, [share])
+
   useEffect(() => () => {
     if (copyTimer.current !== null) clearTimeout(copyTimer.current)
   }, [])
@@ -94,7 +107,11 @@ export default function ShareAction({
           : `Request failed (${res.status})`)
         return
       }
-      const payload: ShareRead = await res.json()
+      const payload = parseShareRead(await res.json().catch(() => null))
+      if (payload === null) {
+        setError('Unexpected response from the server.')
+        return
+      }
       setShare(payload)
       if (payload.text !== null) {
         const plain = await decryptContent(payload.text, payload.encrypted)
@@ -122,7 +139,9 @@ export default function ShareAction({
     try {
       const res = await fetch(url)
       if (!res.ok) {
-        setError('Download link expired — reload the page.')
+        setError(res.status === 403 || res.status === 404
+          ? 'This download link has expired. Reload the page.'
+          : `Download failed (${res.status})`)
         return
       }
       try {
@@ -170,8 +189,6 @@ export default function ShareAction({
       </div>
     )
   }
-
-  const expired = share.expire_time !== null && new Date(`${share.expire_time}Z`) <= new Date()
 
   return (
     <div className="share-action">

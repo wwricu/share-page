@@ -1,5 +1,6 @@
 import { headers } from 'next/headers'
 import UploadForm from './UploadForm'
+import { API_URL } from '@/env'
 
 export const dynamic = 'force-dynamic'
 
@@ -7,7 +8,7 @@ export default async function Home() {
   const cookie = (await headers()).get('cookie') ?? ''
   let authed = false
   try {
-    const res = await fetch(`${process.env.API_URL ?? 'http://localhost:8000'}/admin/info`, {
+    const res = await fetch(`${API_URL}/admin/info`, {
       headers: { cookie },
       cache: 'no-store',
     })
