@@ -5,6 +5,7 @@ import { formatSize } from '@/format'
 import { encryptedFileSize, encryptFile, encryptText, randomKey } from '@/crypto'
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024 * 1024
+const MAX_TEXT_LENGTH = 24000
 
 export default function UploadForm() {
   const [error, setError] = useState('')
@@ -128,12 +129,15 @@ export default function UploadForm() {
         <label className="field">
           <textarea
             rows={6}
-            maxLength={20000}
+            maxLength={MAX_TEXT_LENGTH}
             placeholder="Type or paste text (optional)"
             aria-label="Text to share"
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
+          <span className={`char-count${text.length >= MAX_TEXT_LENGTH ? ' limit' : ''}`}>
+            {text.length} / {MAX_TEXT_LENGTH}
+          </span>
         </label>
         {text !== '' && (
           <label className="check">

@@ -210,6 +210,17 @@ textarea {
   resize: none;
 }
 
+.char-count {
+  display: block;
+  margin-top: 4px;
+  text-align: right;
+  font-size: 12px;
+}
+
+.char-count.limit {
+  color: var(--error);
+}
+
 input:focus,
 select:focus,
 textarea:focus {
