@@ -4,7 +4,7 @@ export interface ShareRead {
   encrypted: boolean
   delete_on_read: boolean
   expire_time: string | null
-  content: string | null
+  text: string | null
   url: string | null
 }
 

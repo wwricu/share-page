@@ -35,7 +35,7 @@ export default function ShareAction({
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState<'open' | 'file' | null>(null)
   const [error, setError] = useState('')
-  const [text, setText] = useState(initialShare && !initialShare.encrypted ? initialShare.content ?? '' : '')
+  const [text, setText] = useState(initialShare && !initialShare.encrypted ? initialShare.text ?? '' : '')
   const [copied, setCopied] = useState(false)
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -59,8 +59,8 @@ export default function ShareAction({
   }
 
   useEffect(() => {
-    if (initialShare?.encrypted && initialShare.content !== null) {
-      decryptContent(initialShare.content, true).then((plain) => plain !== null && setText(plain))
+    if (initialShare?.encrypted && initialShare.text !== null) {
+      decryptContent(initialShare.text, true).then((plain) => plain !== null && setText(plain))
     }
   }, [])
 
@@ -96,8 +96,8 @@ export default function ShareAction({
       }
       const payload: ShareRead = await res.json()
       setShare(payload)
-      if (payload.content !== null) {
-        const plain = await decryptContent(payload.content, payload.encrypted)
+      if (payload.text !== null) {
+        const plain = await decryptContent(payload.text, payload.encrypted)
         if (plain !== null) setText(plain)
       }
     } finally {
@@ -189,7 +189,7 @@ export default function ShareAction({
       )}
       {expired ? (
         <p className="notice">This link has expired</p>
-      ) : share.filename === null && share.content === null ? (
+      ) : share.filename === null && share.text === null ? (
         <p className="notice">This text has been deleted</p>
       ) : (
         <>

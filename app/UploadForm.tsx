@@ -67,17 +67,17 @@ export default function UploadForm() {
     }
     setBusy(true)
     try {
-      let content: string | undefined = text || undefined
+      let textPayload: string | undefined = text || undefined
       let payload: Blob | null = file
       let key = ''
       if (e2ee) {
         key = randomKey()
-        if (text) content = await encryptText(key, text)
+        if (text) textPayload = await encryptText(key, text)
         if (file) payload = await encryptFile(key, file)
       }
       const data = await postJSON('/api/share/create', {
         ...(file ? { filename: file.name, size: payload!.size } : {}),
-        ...(content ? { content } : {}),
+        ...(textPayload ? { text: textPayload } : {}),
         ...(text ? { delete_on_read: deleteOnRead } : {}),
         ...(e2ee ? { encrypted: true } : {}),
         expire_seconds: expireSeconds,
