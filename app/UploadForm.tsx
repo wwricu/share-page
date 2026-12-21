@@ -125,7 +125,7 @@ export default function UploadForm() {
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
         </div>
-        <label className="field">
+        <div className="field">
           <textarea
             rows={6}
             maxLength={MAX_TEXT_LENGTH}
@@ -134,16 +134,18 @@ export default function UploadForm() {
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-          <span className={`char-count${text.length >= MAX_TEXT_LENGTH ? ' limit' : ''}`}>
-            {text.length} / {MAX_TEXT_LENGTH}
-          </span>
-        </label>
-        {text !== '' && (
-          <label className="check">
-            <input type="checkbox" checked={deleteOnRead} onChange={(e) => setDeleteOnRead(e.target.checked)} />
-            Delete text once read
-          </label>
-        )}
+          <div className="text-meta">
+            {text !== '' && (
+              <label className="check">
+                <input type="checkbox" checked={deleteOnRead} onChange={(e) => setDeleteOnRead(e.target.checked)} />
+                Delete text once read
+              </label>
+            )}
+            <span className={`char-count${text.length >= MAX_TEXT_LENGTH ? ' limit' : ''}`}>
+              {text.length} / {MAX_TEXT_LENGTH}
+            </span>
+          </div>
+        </div>
         <div className="field">
           Expires in
           <div className="expire-row">
@@ -200,8 +202,8 @@ export default function UploadForm() {
           <span
             className="hint"
             tabIndex={0}
-            aria-label="Encrypted in your browser. The server can't read it."
-            data-tip="Encrypted in your browser. The server can't read it."
+            aria-label="Text and file content are encrypted. File names stay in plain text."
+            data-tip="Text and file content are encrypted. File names stay in plain text."
           >?</span>
         </div>
         {passwordInvalid && <p className="error">Password must be 1-64 characters with no spaces</p>}

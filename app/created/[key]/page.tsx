@@ -21,7 +21,7 @@ export default async function CreatedSharePage({ params }: { params: Promise<{ k
     <main>
       <div className="card created-card">
         <CreatedShareLink baseUrl={`${origin}/s/${encodeURIComponent(key)}`} />
-        <a className="ghost" href="/" target="_blank" rel="noopener noreferrer">Create another share</a>
+        <a className="text-link" href="/" target="_blank" rel="noopener noreferrer">Create another share</a>
       </div>
     </main>
   )

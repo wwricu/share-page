@@ -203,10 +203,19 @@ textarea {
   resize: none;
 }
 
+.text-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.text-meta label.check {
+  margin-bottom: 0;
+}
+
 .char-count {
-  display: block;
-  margin-top: 4px;
-  text-align: right;
+  margin-left: auto;
   font-size: 12px;
 }
 
@@ -328,6 +337,53 @@ button.primary:disabled {
   height: 100%;
   background: var(--accent);
   transition: width 0.15s ease;
+}
+
+.share-link {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.share-link .share-url {
+  flex: 1;
+  min-width: 0;
+}
+
+button.copy {
+  flex-shrink: 0;
+  min-width: 68px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button.copy:hover {
+  background: var(--accent-hover);
+}
+
+button.copy:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.text-link {
+  align-self: center;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.text-link:hover {
+  color: var(--text);
+  text-decoration: underline;
 }
 
 .share-url {

@@ -37,10 +37,12 @@ export default function CreatedShareLink({
 
   return (
     <>
-      <span className="share-url" title={shareUrl}>{shareUrl}</span>
-      <button className="primary" type="button" onClick={copyUrl} disabled={!ready}>
-        {copied ? 'Copied' : 'Copy link'}
-      </button>
+      <div className="share-link">
+        <span className="share-url" title={shareUrl}>{shareUrl}</span>
+        <button className="copy" type="button" onClick={copyUrl} disabled={!ready}>
+          {copied ? 'Copied' : 'Copy'}
+        </button>
+      </div>
       <div className="qr" data-ready={ready}>
         <QRCodeSVG value={shareUrl} size={160} />
       </div>
