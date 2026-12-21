@@ -50,13 +50,14 @@ main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .created-card {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+  padding: 20px;
 }
 
 .created-card .qr {
@@ -346,37 +347,51 @@ button.primary:disabled {
   transition: width 0.15s ease;
 }
 
-.share-link {
+.share-url {
   display: flex;
-  align-items: stretch;
-  gap: 8px;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 6px 6px 12px;
+  background: var(--bg);
+  border-radius: 8px;
 }
 
-.share-link .share-url {
+.share-url-text {
   flex: 1;
   min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: all;
 }
 
-button.copy {
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  min-width: 68px;
-  padding: 0 14px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1;
-  color: #fff;
-  background: var(--accent);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
   border: none;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
 }
 
-button.copy:hover {
-  background: var(--accent-hover);
+.icon-button:hover {
+  color: var(--text);
+  background: #e9ebee;
 }
 
-button.copy:disabled {
+.icon-button.copied {
+  color: var(--accent);
+}
+
+.icon-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -391,18 +406,6 @@ button.copy:disabled {
 .text-link:hover {
   color: var(--text);
   text-decoration: underline;
-}
-
-.share-url {
-  padding: 9px 12px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  user-select: all;
-  background: var(--bg);
-  border-radius: 8px;
 }
 
 .qr {
