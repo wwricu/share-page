@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
 export const metadata: Metadata = {
   title: 'Link unavailable',
@@ -30,7 +29,6 @@ export default function ShareNotFound() {
         <p className="unavailable-desc">
           The link may have expired or been deleted, or the address is incomplete. Ask the sender for a new link.
         </p>
-        <Link className="ghost" href="/">Create a share</Link>
       </div>
     </main>
   )
