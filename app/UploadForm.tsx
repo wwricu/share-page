@@ -6,7 +6,7 @@ import { encryptedFileSize, encryptFile, encryptText, randomKey } from '@/crypto
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024 * 1024
 const MAX_TEXT_LENGTH = 24000
-const UPLOAD_TIMEOUT = 60 * 60 * 1000
+const UPLOAD_TIMEOUT = 6 * 60 * 60 * 1000
 
 export default function UploadForm() {
   const [error, setError] = useState('')
