@@ -38,7 +38,7 @@ export default function CreatedShareLink({
   return (
     <>
       <div className="qr" data-ready={ready}>
-        <QRCodeSVG value={shareUrl} size={200} />
+        <QRCodeSVG value={shareUrl} size={230} />
       </div>
       <div className="share-url">
         <span className="share-url-text" title={shareUrl}>{shareUrl}</span>
