@@ -46,6 +46,13 @@ main {
   margin-bottom: 0;
 }
 
+.created-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
 .created-card {
   display: flex;
   flex-direction: column;
