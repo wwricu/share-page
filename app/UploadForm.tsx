@@ -126,21 +126,15 @@ export default function UploadForm() {
           />
         </div>
         <div className="field">
-          <textarea
-            rows={6}
-            maxLength={MAX_TEXT_LENGTH}
-            placeholder="Type or paste text (optional)"
-            aria-label="Text to share"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          <div className="text-meta">
-            {text !== '' && (
-              <label className="check">
-                <input type="checkbox" checked={deleteOnRead} onChange={(e) => setDeleteOnRead(e.target.checked)} />
-                Delete text once read
-              </label>
-            )}
+          <div className="text-area">
+            <textarea
+              rows={6}
+              maxLength={MAX_TEXT_LENGTH}
+              placeholder="Type or paste text (optional)"
+              aria-label="Text to share"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            />
             <span className={`char-count${text.length >= MAX_TEXT_LENGTH ? ' limit' : ''}`}>
               {text.length} / {MAX_TEXT_LENGTH}
             </span>
@@ -205,6 +199,12 @@ export default function UploadForm() {
             aria-label="Text and file content are encrypted. File names stay in plain text."
             data-tip="Text and file content are encrypted. File names stay in plain text."
           >?</span>
+          {text !== '' && (
+            <label className="check">
+              <input type="checkbox" checked={deleteOnRead} onChange={(e) => setDeleteOnRead(e.target.checked)} />
+              Delete text once read
+            </label>
+          )}
         </div>
         {passwordInvalid && <p className="error">Password must be 1-64 characters with no spaces</p>}
         <button

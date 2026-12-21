@@ -149,6 +149,10 @@ label.check input {
   margin-bottom: 0;
 }
 
+.check-row .hint + label.check {
+  margin-left: 14px;
+}
+
 .hint {
   position: relative;
   display: inline-flex;
@@ -211,15 +215,28 @@ textarea {
   resize: none;
 }
 
-.text-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 6px;
+.text-area {
+  position: relative;
 }
 
-.text-meta label.check {
-  margin-bottom: 0;
+.field:has(.text-area) {
+  margin-bottom: 4px;
+}
+
+.expire-row input,
+.expire-row .unit-toggle {
+  margin-top: 8px;
+}
+
+.text-area textarea {
+  padding-bottom: 30px;
+}
+
+.text-area .char-count {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  pointer-events: none;
 }
 
 .char-count {
@@ -319,7 +336,7 @@ button.primary:disabled {
   color: var(--muted);
   font-size: 14px;
   cursor: pointer;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .dropzone.has-file {
