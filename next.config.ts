@@ -4,6 +4,9 @@ import { API_URL } from './env'
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   async rewrites() {
+    if (!API_URL) {
+      return []
+    }
     return [
       {
         source: '/api/share/:path*',

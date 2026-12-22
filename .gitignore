@@ -6,7 +6,8 @@ next-env.d.ts
 .env*.local
 
 .vercel
-.env*
+.env
+.env.production
 .idea
 .vscode
 .zed
