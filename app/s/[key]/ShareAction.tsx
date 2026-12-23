@@ -94,8 +94,7 @@ export default function ShareAction({
     try {
       const res = await fetch(action, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
+        headers: { 'x-share-password': password },
       }).catch(() => null)
       if (res === null) {
         setError('Network error. Please try again.')
