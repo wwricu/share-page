@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
+import { notFound } from 'next/navigation'
 import ShareAction from './ShareAction'
+import { fetchShareRead } from './share-read'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,13 +14,15 @@ const TIME_ZONES = new Set(Intl.supportedValuesOf('timeZone'))
 
 export default async function SharePage({ params }: { params: Promise<{ key: string }> }) {
   const { key } = await params
+  const share = await fetchShareRead(key)
+  if (share === null) notFound()
   const requested = (await headers()).get('x-vercel-ip-timezone')
   const timeZone = requested && TIME_ZONES.has(requested) ? requested : Intl.DateTimeFormat().resolvedOptions().timeZone
 
   return (
     <main>
       <div className="card">
-        <ShareAction action={`/api/share/${encodeURIComponent(key)}`} timeZone={timeZone} />
+        <ShareAction action={`/api/share/${encodeURIComponent(key)}`} initialShare={share === 'locked' ? null : share} timeZone={timeZone} />
       </div>
     </main>
   )

@@ -15,7 +15,6 @@ export default function UploadForm() {
   const [expireValue, setExpireValue] = useState('1')
   const [expireUnit, setExpireUnit] = useState<number | 'never'>(3600)
   const [password, setPassword] = useState('')
-  const [deleteOnRead, setDeleteOnRead] = useState(false)
   const [e2ee, setE2ee] = useState(false)
   const [progress, setProgress] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
@@ -79,7 +78,6 @@ export default function UploadForm() {
       const data = await postJSON('/api/share/create', {
         ...(file ? { filename: file.name, size: payload!.size } : {}),
         ...(textPayload ? { text: textPayload } : {}),
-        ...(text ? { delete_on_read: deleteOnRead } : {}),
         ...(e2ee ? { encrypted: true } : {}),
         expire_seconds: expireSeconds,
         password: password || undefined,
@@ -199,12 +197,6 @@ export default function UploadForm() {
             aria-label="Text and file content are encrypted. File names stay in plain text."
             data-tip="Text and file content are encrypted. File names stay in plain text."
           >?</span>
-          {text !== '' && (
-            <label className="check">
-              <input type="checkbox" checked={deleteOnRead} onChange={(e) => setDeleteOnRead(e.target.checked)} />
-              Delete text once read
-            </label>
-          )}
         </div>
         {passwordInvalid && <p className="error">Password must be 1-64 characters with no spaces</p>}
         <button
