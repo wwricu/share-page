@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { notFound } from 'next/navigation'
 import { formatSize } from '@/format'
 import { decryptFile, decryptText } from '@/crypto'
 import { parseShareRead, type ShareRead } from './share-read'
@@ -22,23 +23,17 @@ function saveBlob(data: Blob, filename: string | null) {
   setTimeout(() => URL.revokeObjectURL(href), 1000)
 }
 
-export default function ShareAction({
-  action,
-  initialShare,
-  timeZone,
-}: {
-  action: string
-  initialShare: ShareRead | null
-  timeZone: string
-}) {
-  const [share, setShare] = useState(initialShare)
+export default function ShareAction({ action, timeZone }: { action: string, timeZone: string }) {
+  const [share, setShare] = useState<ShareRead | null>()
   const [password, setPassword] = useState('')
-  const [busy, setBusy] = useState<'open' | 'file' | null>(null)
+  const [busy, setBusy] = useState<'read' | 'file' | null>(null)
   const [error, setError] = useState('')
-  const [text, setText] = useState(initialShare && !initialShare.encrypted ? initialShare.text ?? '' : '')
+  const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const [expired, setExpired] = useState(false)
+  const [missing, setMissing] = useState(false)
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const requested = useRef(false)
 
   function linkKey(): string {
     return window.location.hash.slice(1)
@@ -59,51 +54,30 @@ export default function ShareAction({
     }
   }
 
-  useEffect(() => {
-    if (initialShare?.encrypted && initialShare.text !== null) {
-      decryptContent(initialShare.text, true).then((plain) => plain !== null && setText(plain))
-    }
-  }, [])
-
-  useEffect(() => {
-    if (share !== null) {
-      document.title = share.filename ?? 'Shared text'
-    }
-  }, [share])
-
-  useEffect(() => {
-    if (share === null || share.expire_time === null) {
-      setExpired(false)
-      return
-    }
-    const deadline = new Date(`${share.expire_time}Z`).getTime()
-    const check = () => setExpired(deadline <= Date.now())
-    check()
-    const timer = setInterval(check, 60_000)
-    return () => clearInterval(timer)
-  }, [share])
-
-  useEffect(() => () => {
-    if (copyTimer.current !== null) clearTimeout(copyTimer.current)
-  }, [])
-
-  async function open() {
-    if (busy || !password) return
-    setBusy('open')
+  async function read(password?: string) {
+    if (busy !== null) return
+    setBusy('read')
     setError('')
     try {
       const res = await fetch(action, {
         method: 'POST',
-        headers: { 'x-share-password': password },
+        headers: password ? { 'x-share-password': password } : undefined,
       }).catch(() => null)
       if (res === null) {
         setError('Network error. Please try again.')
         return
       }
+      if (res.status === 404) {
+        setMissing(true)
+        return
+      }
+      if (res.status === 401) {
+        setShare(null)
+        if (password) setError('Wrong password')
+        return
+      }
       if (!res.ok) {
-        setError(res.status === 401 ? 'Wrong password'
-          : res.status === 404 ? 'This link is no longer available'
-          : `Request failed (${res.status})`)
+        setError(`Request failed (${res.status})`)
         return
       }
       const payload = parseShareRead(await res.json().catch(() => null))
@@ -121,8 +95,36 @@ export default function ShareAction({
     }
   }
 
+  useEffect(() => {
+    if (requested.current) return
+    requested.current = true
+    read().then()
+  }, [])
+
+  useEffect(() => {
+    if (share) {
+      document.title = share.filename ?? 'Shared text'
+    }
+  }, [share])
+
+  useEffect(() => {
+    if (!share || share.expire_time === null) {
+      setExpired(false)
+      return
+    }
+    const deadline = new Date(`${share.expire_time}Z`).getTime()
+    const check = () => setExpired(deadline <= Date.now())
+    check()
+    const timer = setInterval(check, 60_000)
+    return () => clearInterval(timer)
+  }, [share])
+
+  useEffect(() => () => {
+    if (copyTimer.current !== null) clearTimeout(copyTimer.current)
+  }, [])
+
   async function downloadFile() {
-    if (busy || share === null || share.url === null) return
+    if (busy || !share || share.url === null) return
     const {url, encrypted, filename} = share
     if (!encrypted) {
       window.location.assign(url)
@@ -166,6 +168,16 @@ export default function ShareAction({
     }
   }
 
+  if (missing) notFound()
+
+  if (share === undefined) {
+    return (
+      <div className="share-action">
+        {error ? <p className="error">{error}</p> : <p className="notice">Loading...</p>}
+      </div>
+    )
+  }
+
   if (share === null) {
     return (
       <div className="share-action">
@@ -178,11 +190,11 @@ export default function ShareAction({
           autoFocus
           onChange={(e) => setPassword(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') open().then()
+            if (e.key === 'Enter') read(password).then()
           }}
         />
-        <button className="primary" onClick={open} disabled={busy !== null || !password}>
-          {busy === 'open' ? 'Loading...' : 'Open'}
+        <button className="primary" onClick={() => read(password).then()} disabled={busy !== null || !password}>
+          {busy === 'read' ? 'Loading...' : 'Open'}
         </button>
         {error && <p className="error">{error}</p>}
       </div>

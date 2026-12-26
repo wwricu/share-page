@@ -1,5 +1,3 @@
-import { API_URL } from '@/env'
-
 export interface ShareRead {
   filename: string | null
   size: number | null
@@ -19,16 +17,4 @@ export function parseShareRead(value: unknown): ShareRead | null {
   if (!optional(share.expire_time, 'string') || !optional(share.text, 'string') || !optional(share.url, 'string')) return null
   if (typeof share.encrypted !== 'boolean' || typeof share.delete_on_read !== 'boolean') return null
   return value as ShareRead
-}
-
-export async function fetchShareRead(key: string): Promise<ShareRead | 'locked' | null> {
-  const res = await fetch(`${API_URL}/share/${encodeURIComponent(key)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: '{}',
-    cache: 'no-store',
-  })
-  if (res.status === 401) return 'locked'
-  if (!res.ok) return null
-  return parseShareRead(await res.json().catch(() => null))
 }
