@@ -472,7 +472,6 @@ button.primary:disabled {
   margin-top: 0;
 }
 
-.share-action .field,
 .share-action .error,
 .share-action > .notice {
   margin: 0;
@@ -491,11 +490,6 @@ button.primary:disabled {
 
 .text-section .text-body {
   margin: 0;
-}
-
-.text-section .notice {
-  margin: 0;
-  text-align: left;
 }
 
 .notice {
