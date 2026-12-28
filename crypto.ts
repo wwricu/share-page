@@ -62,20 +62,19 @@ export async function decryptFile(key: string, res: Response): Promise<Blob> {
   const reader = res.body.getReader()
   let buffer = new Uint8Array(0)
   async function readExact(length: number): Promise<Uint8Array<ArrayBuffer>> {
-    while (buffer.length < length) {
-      const { done, value } = await reader.read()
-      if (done || value === undefined) throw new Error('Unexpected end of file')
+    const out = new Uint8Array(length)
+    let filled = 0
+    while (filled < length) {
       if (buffer.length === 0) {
+        const { done, value } = await reader.read()
+        if (done || value === undefined) throw new Error('Unexpected end of file')
         buffer = value
-      } else {
-        const merged = new Uint8Array(buffer.length + value.length)
-        merged.set(buffer)
-        merged.set(value, buffer.length)
-        buffer = merged
       }
+      const n = Math.min(buffer.length, length - filled)
+      out.set(buffer.subarray(0, n), filled)
+      filled += n
+      buffer = buffer.subarray(n)
     }
-    const out = buffer.slice(0, length) as Uint8Array<ArrayBuffer>
-    buffer = buffer.slice(length)
     return out
   }
   try {
