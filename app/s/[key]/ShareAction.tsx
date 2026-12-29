@@ -139,7 +139,7 @@ export default function ShareAction({
         return
       }
       try {
-        saveBlob(await decryptFile(key, res), filename)
+        saveBlob(await decryptFile(key, res, share.size), filename)
       } catch {
         setError('Failed to decrypt the file. Check that you copied the full link including #.')
       }

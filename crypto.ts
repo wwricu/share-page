@@ -1,5 +1,4 @@
 const CHUNK_BYTES = 16 * 1024 * 1024
-const MAX_CHUNK_BYTES = 64 * 1024 * 1024
 const HEADER_BYTES = 4 + 8
 const IV_BYTES = 12
 const TAG_BYTES = 16
@@ -27,9 +26,10 @@ async function importKey(key: string): Promise<CryptoKey> {
   return crypto.subtle.importKey('raw', fromB64Url(key), 'AES-GCM', false, ['encrypt', 'decrypt'])
 }
 
-function chunkAad(index: number): Uint8Array<ArrayBuffer> {
-  const aad = new Uint8Array(4)
-  new DataView(aad.buffer).setUint32(0, index)
+function chunkAad(header: Uint8Array, index: number): Uint8Array<ArrayBuffer> {
+  const aad = new Uint8Array(header.length + 4)
+  aad.set(header)
+  new DataView(aad.buffer).setUint32(header.length, index)
   return aad
 }
 
@@ -48,7 +48,7 @@ export async function encryptFile(key: string, file: Blob): Promise<Blob> {
     const data = new Uint8Array(await file.slice(offset, offset + CHUNK_BYTES).arrayBuffer())
     const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES))
     const cipher = await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv, additionalData: chunkAad(index) },
+      { name: 'AES-GCM', iv, additionalData: chunkAad(header, index) },
       cryptoKey,
       data
     )
@@ -57,7 +57,7 @@ export async function encryptFile(key: string, file: Blob): Promise<Blob> {
   return new Blob(parts)
 }
 
-export async function decryptFile(key: string, res: Response): Promise<Blob> {
+export async function decryptFile(key: string, res: Response, expectedSize: number | null = null): Promise<Blob> {
   if (res.body === null) throw new Error('Empty response body')
   const reader = res.body.getReader()
   let buffer = new Uint8Array(0)
@@ -81,9 +81,10 @@ export async function decryptFile(key: string, res: Response): Promise<Blob> {
     const header = await readExact(HEADER_BYTES)
     const view = new DataView(header.buffer, header.byteOffset, header.byteLength)
     const chunkSize = view.getUint32(0)
-    if (chunkSize === 0 || chunkSize > MAX_CHUNK_BYTES) throw new Error('Invalid chunk size')
+    if (chunkSize !== CHUNK_BYTES) throw new Error('Invalid chunk size')
     const totalSize = Number(view.getBigUint64(4))
     if (!Number.isSafeInteger(totalSize) || totalSize < 0) throw new Error('Invalid file size')
+    if (expectedSize !== null && expectedSize !== encryptedFileSize(totalSize)) throw new Error('Unexpected file size')
     const cryptoKey = await importKey(key)
     const parts: Blob[] = []
     let remaining = totalSize
@@ -93,13 +94,16 @@ export async function decryptFile(key: string, res: Response): Promise<Blob> {
       const iv = record.slice(0, IV_BYTES)
       const cipher = record.slice(IV_BYTES)
       const plain = await crypto.subtle.decrypt(
-        { name: 'AES-GCM', iv, additionalData: chunkAad(index) },
+        { name: 'AES-GCM', iv, additionalData: chunkAad(header, index) },
         cryptoKey,
         cipher
       )
       parts.push(new Blob([plain]))
       remaining -= plainLength
     }
+    if (buffer.length > 0) throw new Error('Unexpected trailing data')
+    const { done, value } = await reader.read()
+    if (!done || (value !== undefined && value.length > 0)) throw new Error('Unexpected trailing data')
     return new Blob(parts)
   } finally {
     await reader.cancel().catch(() => undefined)
